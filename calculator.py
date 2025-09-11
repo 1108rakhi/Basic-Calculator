@@ -1,8 +1,7 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 app = FastAPI()
 @app.post("/calculate")
-def calculate(operator: str, number_1: float, number_2: float):
-    try:
+def calculate(operator: str, number_1: float, number_2: float):   
         if operator == "+":
             result = number_1 + number_2
         elif operator == "-":
@@ -11,16 +10,8 @@ def calculate(operator: str, number_1: float, number_2: float):
             result = number_1 * number_2
         elif operator == "/":
             if number_2 == 0:
-                raise ZeroDivisionError("Division by zero is not allowed")
+                raise HTTPException(status_code=400,detail="Division by zero not allowed")
             result = number_1 / number_2
         else:
-            raise ValueError(f"Invalid operator '{operator}'. Use '+', '-', '*', or '/'.")
+            raise HTTPException(status_code=400, detail=f"Invalid operator '{operator}'. Use '+', '-', '*', or '/'")    
         return {"Result": result, "Message": "Successful"}
-    except ZeroDivisionError as zde:
-        return {"Result": None, "Message": f"Error: {zde}"}
-    except ValueError as ve:
-        return {"Result": None, "Message": f"Error: {ve}"}
-    except Exception as e:
-        return {"Result": None, "Message": f"Unexpected error: {e}"}
-
-
